@@ -2,10 +2,9 @@
 # The old Docker Hub jupyter/* images stopped receiving updates in 2023; current builds live on quay.io.
 FROM quay.io/jupyter/base-notebook:2026-11-16
 LABEL author="Nithish Raghunandanan"
-USER root
-# Install the Couchbase SDK
-RUN apt update && apt -y install build-essential libssl-dev libffi-dev python3-dev python3-pip python3-setuptools cmake git-all
-RUN pip install couchbase python-dotenv
-# Switch back to jovyan to avoid accidental container runs as root
+# Install the Couchbase SDK into the notebook's conda environment.
+# The SDK ships prebuilt manylinux wheels, so no compiler toolchain or apt packages are needed.
+# Installing as the notebook user (the base image's default) keeps /opt/conda owned by jovyan.
 USER $NB_UID
+RUN pip install --no-cache-dir couchbase python-dotenv
 ENV JUPYTER_ENABLE_LAB=yes
